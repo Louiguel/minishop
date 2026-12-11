@@ -1,5 +1,11 @@
 # Image non privilégiée (utilisateur nginx, UID 101), version fixée
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine3.24
+
+# Correctifs de sécurité Alpine publiés après l'image de base (relevés par Trivy),
+# puis retour immédiat à l'utilisateur non privilégié.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY index.html contact.html /usr/share/nginx/html/
