@@ -12,7 +12,7 @@
     <nav>
       <a href="index.html">Accueil</a>
       <a href="contact.html">Contact</a>
-      <a href="https://www.facebook.com/minishop" target="_blank">Facebook</a>
+      <a href="https://www.facebook.com/minishop" target="_blank" rel="noopener noreferrer">Facebook</a>
     </nav>
   </header>
 
@@ -28,8 +28,9 @@
     </div>
 
     <h2>Newsletter</h2>
-    <form action="http://api.newsletter-example.com/subscribe" method="post">
-      <input type="text" name="email" placeholder="Votre email">
+    <form action="https://api.newsletter-example.com/subscribe" method="post">
+      <label for="email">Votre email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
       <button type="submit">S'abonner</button>
     </form>
   </main>
