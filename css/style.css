@@ -5,7 +5,7 @@ body {
 }
 
 header {
-  background: #1F3864;
+  background: #1f3864;
   color: #fff;
   padding: 1rem;
 }
@@ -19,15 +19,15 @@ nav a {
   border: 1px solid #ccc;
   padding: 1rem;
   margin: 1rem 0;
-  color: #ggg;
   color: #444;
 }
 
-.vide {
+.prix-promo {
+  color: #c00000;
 }
 
 footer {
   text-align: center;
   padding: 1rem;
-  background: #eee
+  background: #eee;
 }
