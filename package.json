@@ -1,0 +1,14 @@
+{
+  "name": "minishop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "lint:html": "html-validate index.html contact.html",
+    "lint:css": "stylelint \"css/*.css\""
+  },
+  "devDependencies": {
+    "html-validate": "^9.0.0",
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0"
+  }
+}

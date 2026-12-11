@@ -1,0 +1,33 @@
+body {
+  font-family: Arial, sans-serif;
+  color: #333;
+  margin: 0;
+}
+
+header {
+  background: #1F3864;
+  color: #fff;
+  padding: 1rem;
+}
+
+nav a {
+  color: #fff;
+  margin-right: 1rem;
+}
+
+.produit {
+  border: 1px solid #ccc;
+  padding: 1rem;
+  margin: 1rem 0;
+  color: #ggg;
+  color: #444;
+}
+
+.vide {
+}
+
+footer {
+  text-align: center;
+  padding: 1rem;
+  background: #eee
+}
