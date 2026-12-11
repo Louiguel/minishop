@@ -46,16 +46,20 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Nom d'image en minuscules (GHCR refuse les majuscules)
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - name: Lint du Dockerfile (Hadolint)
-        uses: hadolint/hadolint-action@v3.1.0
+        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
         with:
           dockerfile: Dockerfile
       - name: Build de l'image
         run: docker build -t "$IMAGE:${{ github.sha }}" .
       - name: Scan de l'image (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        # 0.28.0 (demandé par le TP) n'existe plus : étiquettes compromises puis supprimées (CVE-2026-33634).
+        # v0.35.0 est la version saine désignée par l'avis, épinglée par SHA.
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           severity: CRITICAL,HIGH
