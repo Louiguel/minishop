@@ -82,6 +82,19 @@ jobs:
           # Méthodes autres que GET/HEAD refusées
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/)" = "403"
           test "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE http://localhost:8080/index.html)" = "403"
+      - name: DAST (OWASP ZAP baseline)
+        run: |
+          mkdir -p zap && chmod 777 zap
+          # -I : les avertissements n'échouent pas le job ; le rapport est archivé et analysé
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t http://localhost:8080 -r zap-report.html -J zap-report.json -I
+      - name: Archiver le rapport ZAP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: zap/zap-report.*
       - name: Connexion à GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
