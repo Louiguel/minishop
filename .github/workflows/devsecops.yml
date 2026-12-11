@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Scan Gitleaks complet de l'historique (sur push, l'action ne scanne que les commits poussés)
+  workflow_dispatch:
 
 permissions:
   contents: read
