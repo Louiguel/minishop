@@ -1,0 +1,4 @@
+# Clé fictive retirée de index.html (commit de correction suivant).
+# Considérée comme compromise : une vraie clé serait révoquée chez le fournisseur.
+# Empreinte copiée depuis le journal Gitleaks (format <commit>:<fichier>:<règle>:<ligne>).
+8d48f34181011fe7c4999eae63c8849c70ddb512:index.html:generic-api-key:29
