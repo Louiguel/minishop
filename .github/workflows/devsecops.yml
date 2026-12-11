@@ -82,3 +82,16 @@ jobs:
           # Méthodes autres que GET/HEAD refusées
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/)" = "403"
           test "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE http://localhost:8080/index.html)" = "403"
+      - name: Connexion à GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publier l'image (SHA + latest)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
