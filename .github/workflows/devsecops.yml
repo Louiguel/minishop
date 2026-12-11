@@ -9,6 +9,16 @@ permissions:
   contents: read
 
 jobs:
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -23,3 +33,5 @@ jobs:
         run: npm run lint:html
       - name: Valider le CSS (Stylelint)
         run: npm run lint:css
+      - name: Audit des dépendances d'outillage (npm audit)
+        run: npm audit --audit-level=high
