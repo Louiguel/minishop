@@ -37,3 +37,44 @@ jobs:
         run: npm run lint:css
       - name: Audit des dépendances d'outillage (npm audit)
         run: npm audit --audit-level=high
+
+  docker:
+    needs: [secrets-scan, quality]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nom d'image en minuscules (GHCR refuse les majuscules)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - name: Lint du Dockerfile (Hadolint)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+      - name: Build de l'image
+        run: docker build -t "$IMAGE:${{ github.sha }}" .
+      - name: Scan de l'image (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Démarrer le site
+        run: |
+          docker run -d --name shop -p 8080:8080 "$IMAGE:${{ github.sha }}"
+          for i in $(seq 1 15); do curl -s -o /dev/null http://localhost:8080/healthz && break; sleep 1; done
+      - name: Tests de fumée et en-têtes de sécurité
+        run: |
+          set -x
+          curl --fail -s http://localhost:8080/healthz
+          curl --fail -s http://localhost:8080/ | grep -q "MiniShop"
+          curl --fail -s http://localhost:8080/contact.html | grep -q "Contactez-nous"
+          curl -sI http://localhost:8080/ | grep -i "content-security-policy"
+          curl -sI http://localhost:8080/ | grep -i "x-content-type-options: nosniff"
+          curl -sI http://localhost:8080/ | grep -i "x-frame-options"
+          ! curl -sI http://localhost:8080/ | grep -iE "^server: nginx/"
+          # Méthodes autres que GET/HEAD refusées
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/)" = "403"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE http://localhost:8080/index.html)" = "403"
